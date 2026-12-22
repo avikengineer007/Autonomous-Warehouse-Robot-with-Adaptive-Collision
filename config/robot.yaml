@@ -1,0 +1,87 @@
+# Robot, simulation, sensor, planning, control, and safety configuration
+sim:
+  dt: 0.05                  # Physics/control timestep (s) -> 20 Hz
+  render_fps: 30
+
+robot:
+  radius: 0.25              # Robot circular footprint radius (m)
+  wheel_base: 0.40          # Distance between left and right wheels (m)
+  wheel_radius: 0.06        # Wheel radius (m)
+  max_linear_speed: 1.2     # m/s
+  max_angular_speed: 2.0    # rad/s
+  max_linear_accel: 1.5     # m/s^2
+  max_linear_decel: 2.0     # m/s^2
+  max_angular_accel: 3.0    # rad/s^2
+
+motor:
+  time_constant: 0.08       # First-order motor lag (s)
+  left_gain: 1.00           # Motor mismatch factor
+  right_gain: 0.96          # Slight right-motor under-gain (4% mismatch)
+  max_wheel_speed: 25.0     # rad/s
+  pid:
+    kp: 0.6
+    ki: 2.0
+    kd: 0.01
+    integral_limit: 5.0
+    output_limit: 25.0
+
+sensors:
+  lidar:
+    num_rays: 36
+    fov_deg: 270.0
+    max_range: 6.0
+    min_range: 0.08
+    noise_std: 0.02
+    dropout_prob: 0.02
+    stale_timeout: 0.35
+  ultrasonic:
+    angles_deg: [0.0, 45.0, -45.0, 90.0, -90.0]
+    max_range: 1.5
+    min_range: 0.05
+    noise_std: 0.015
+    dropout_prob: 0.02
+    stale_timeout: 0.35
+  encoder:
+    noise_std: 0.01         # rad/s noise on wheel velocity
+    dropout_prob: 0.0
+    stale_timeout: 0.25
+  imu:
+    gyro_noise_std: 0.015   # rad/s
+    gyro_bias: 0.005        # rad/s
+    dropout_prob: 0.01
+    stale_timeout: 0.25
+  floor_marker:
+    detection_radius: 0.30  # m
+    pos_noise_std: 0.01     # m
+    yaw_noise_std: 0.01     # rad
+
+planning:
+  inflation_radius: 0.32    # m (robot radius + margin)
+  waypoint_tolerance: 0.22  # m
+  replan_interval: 0.5      # s
+  dwa:
+    sim_time: 1.2           # s
+    sim_dt: 0.1             # s
+    v_samples: 7
+    w_samples: 11
+    heading_weight: 1.2
+    clearance_weight: 1.8
+    velocity_weight: 0.6
+
+safety:
+  latency: 0.10             # Control + sensor pipeline latency (s)
+  base_margin: 0.18         # Minimum static safety margin (m)
+  clutter_gain: 0.15        # Extra margin in cluttered areas
+  low_conf_gain: 0.20       # Extra margin when sensor confidence is low
+  min_confidence: 0.40      # Below this, trigger safe stop
+  sensor_stale_timeout: 0.35
+
+tasks:
+  loading_duration: 1.5     # s
+  battery_capacity: 100.0   # %
+  drain_idle_per_s: 0.05
+  drain_move_per_s: 0.35
+  charge_rate_per_s: 5.0
+  low_battery_threshold: 20.0
+  stuck_timeout: 3.0        # s without progress -> RECOVERY
+  recovery_duration: 1.5    # s
